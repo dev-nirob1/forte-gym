@@ -1,0 +1,153 @@
+@import "tailwindcss";
+
+/* Preline variants (hs-tab-active:, hs-accordion-active:, hs-overlay-open: ...).
+   Compiled into output.css, so every page only needs to load output.css. */
+@import "../../node_modules/preline/variants.css";
+
+/* Where Tailwind looks for class names */
+@source "../../index.html";
+@source "../../pages/*.html";
+@source "../js/main.js";
+@source "../../node_modules/preline/dist/*.js";
+
+@theme {
+  --font-sans: "Barlow", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Oswald", "Barlow", ui-sans-serif, sans-serif;
+
+  /* Ink + red on a warm paper base. Red is a background colour; text on it is white. */
+  --color-ink: #151112;
+  --color-ink-2: #201a1b;
+  --color-paper: #f8f4f3;
+
+  --color-accent-400: #ff7a6b;
+  --color-accent-500: #d4352f;
+  --color-accent-600: #b82823;
+}
+
+@layer base {
+  /* Tailwind's preflight resets buttons to cursor: default. Restore pointer on everything clickable. */
+  button:not(:disabled),
+  [role="button"],
+  [role="switch"],
+  [data-hs-overlay],
+  [data-hs-tab],
+  [data-video],
+  summary,
+  select,
+  label[for],
+  input[type="submit"],
+  input[type="checkbox"],
+  input[type="radio"],
+  a {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  /* Stops the horizontal scrollbar that slide-in animations can cause.
+     "clip" (not "hidden") keeps position: sticky working. */
+  html,
+  body {
+    overflow-x: clip;
+  }
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+  input:focus,
+  select:focus,
+  textarea:focus {
+    outline: none;
+  }
+  img {
+    max-width: 100%;
+  }
+  input[type="date"] {
+    color-scheme: light;
+  }
+  .bg-ink input[type="date"] {
+    color-scheme: dark;
+  }
+}
+
+/* ---------- Raw CSS marquee (no library) ---------- */
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 40s linear infinite;
+}
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+/* ---------- Outlined display text ---------- */
+.outline-text {
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgb(255 255 255 / 0.22);
+}
+.outline-text-dark {
+  color: transparent;
+  -webkit-text-stroke: 2px var(--color-ink);
+}
+
+/* ---------- Diagonal shapes ---------- */
+.hero-cut {
+  clip-path: none;
+}
+@media (min-width: 1024px) {
+  .hero-cut {
+    clip-path: polygon(14% 0, 100% 0, 100% 100%, 0 100%);
+  }
+}
+.cut-bottom {
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 calc(100% - 3.5rem));
+}
+
+/* ---------- Hero text animation (CSS only, runs on the active slide) ---------- */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(28px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.slide-in {
+  opacity: 0;
+}
+.swiper-slide-active .slide-in {
+  animation: rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--d, 0s);
+}
+.animate-rise {
+  animation: rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* ---------- Swiper theming ---------- */
+.swiper-pagination-bullet {
+  background: #a3a3a3;
+  opacity: 0.7;
+  width: 10px;
+  height: 10px;
+  transition: width 0.3s, background-color 0.3s;
+}
+.swiper-pagination-bullet-active {
+  background: var(--color-accent-500);
+  opacity: 1;
+  width: 30px;
+  border-radius: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track { animation: none; }
+  .slide-in { opacity: 1; animation: none !important; }
+  .animate-rise { animation: none; }
+}
+
+/* ---------- Timetable filter (dims classes that do not match) ---------- */
+[data-cat] { transition: opacity 0.3s, filter 0.3s; }
+[data-cat].is-dim { opacity: 0.15; filter: grayscale(1); pointer-events: none; }
+
+/* ---------- BMI table highlight ---------- */
+[data-bmi-row].is-active { background: var(--color-accent-500); }
+[data-bmi-row].is-active td { color: #fff; font-weight: 600; }

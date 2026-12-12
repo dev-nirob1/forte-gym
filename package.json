@@ -1,0 +1,21 @@
+{
+  "name": "forte-gym",
+  "version": "1.0.0",
+  "private": true,
+  "description": "FORTE gym and fitness HTML template: Tailwind CSS, Preline UI, Swiper, AOS",
+  "scripts": {
+    "copy:assets": "node -e \"const fs=require('fs');[['preline/dist/preline.js','assets/js/preline.js'],['swiper/swiper-bundle.min.js','assets/js/swiper-bundle.min.js'],['swiper/swiper-bundle.min.css','assets/css/swiper-bundle.min.css'],['aos/dist/aos.js','assets/js/aos.js'],['aos/dist/aos.css','assets/css/aos.css']].forEach(([s,d])=>{fs.copyFileSync('node_modules/'+s,d);console.log('Copied '+d)})\"",
+    "postinstall": "npm run copy:assets",
+    "dev": "tailwindcss -i ./assets/css/input.css -o ./assets/css/output.css --watch",
+    "build": "npm run copy:assets && tailwindcss -i ./assets/css/input.css -o ./assets/css/output.css --minify"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.1.0",
+    "tailwindcss": "^4.1.0"
+  },
+  "dependencies": {
+    "aos": "^2.3.4",
+    "preline": "^3.2.0",
+    "swiper": "^11.2.0"
+  }
+}
